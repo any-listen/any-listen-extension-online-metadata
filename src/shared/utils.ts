@@ -1,4 +1,4 @@
-import he from 'he'
+import { decode } from 'he'
 
 import { dataConverter, t } from '@/shared/hostApi'
 
@@ -55,7 +55,7 @@ export const formatPlayCount = (num: number): string => {
 
 export const decodeName = (str: string | null = '') => {
   if (!str) return ''
-  return he.decode(str)
+  return decode(str)
 }
 
 export const b64DecodeUnicode = async (str: string): Promise<string> => {
