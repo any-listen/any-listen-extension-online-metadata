@@ -39,7 +39,9 @@ export const weapi = async (object: object) => {
 export const linuxapi = async (object: object) => {
   const text = JSON.stringify(object)
   return {
-    eparams: (await dataConverter(await aesEncrypt(text, 'ECB_128_NoPadding', linuxapiKey, ''), 'base64', 'hex')).toUpperCase(),
+    eparams: (
+      await dataConverter(await aesEncrypt(text, 'ECB_128_PKCS7Padding', linuxapiKey, ''), 'base64', 'hex')
+    ).toUpperCase(),
   }
 }
 
@@ -49,6 +51,6 @@ export const eapi = async (url: string, object: object) => {
   const digest = await crypto.md5(message)
   const data = `${url}-36cd479b6b5-${text}-36cd479b6b5-${digest}`
   return {
-    params: (await dataConverter(await aesEncrypt(data, 'ECB_128_NoPadding', eapiKey, ''), 'base64', 'hex')).toUpperCase(),
+    params: (await dataConverter(await aesEncrypt(data, 'ECB_128_PKCS7Padding', eapiKey, ''), 'base64', 'hex')).toUpperCase(),
   }
 }

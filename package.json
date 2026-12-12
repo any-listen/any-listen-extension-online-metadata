@@ -17,7 +17,7 @@
     "he": "^2.0.0"
   },
   "devDependencies": {
-    "@any-listen/extension-kit": "^0.1.20",
+    "@any-listen/extension-kit": "^0.1.21",
     "@types/he": "^1.2.3",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
