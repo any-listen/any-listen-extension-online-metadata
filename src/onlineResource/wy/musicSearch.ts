@@ -16,7 +16,7 @@ const musicSearch = async (str: string, page: number, limit: number) => {
   //   total: page == 1,
   //   offset: limit * (page - 1),
   // })
-  const { body } = await eapiRequest<MusicSearch>('/api/search/song/list/page', {
+  const { body } = await eapiRequest<MusicSearch>('/api/search/song/page', {
     keyword: str,
     needCorrect: '1',
     channel: 'typing',

@@ -93,7 +93,7 @@ export const buildMusicList = (rawList: Resource[]): AnyListen_API.MusicInfoOnli
   // console.log(rawList)
   if (!rawList) return []
   return rawList.map((_item) => {
-    const item = _item.baseInfo.simpleSongData
+    const item = _item.baseInfo
     const types: AnyListen_API.MusicInfoOnline['meta']['qualitys'] = {}
     let size
 

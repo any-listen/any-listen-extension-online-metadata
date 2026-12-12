@@ -7,30 +7,36 @@ export interface MusicSearch {
 
 export interface Data {
   resources: Resource[]
+  dslData: null
   totalCount: number
   hasMore: boolean
+  tvCursor: null
+  moreText: null
+  queryRewrite: null
   searchQcReminder: null
+  demote: boolean
   hlWords: string[]
-  tagSelectSongTagInfoDetails: null
-  noResultInfo: null
-  sceneTransmissionInfo: SceneTransmissionInfo
+  crossPlatformConfig: null
 }
 
 export interface Resource {
-  resourceName: ResourceName
-  resourceType: Type
   resourceId: string
+  dsl: DSL[]
+  resourceType: string
+  type: string
+  resourceName: string
+  action: ActionEnum
+  actionType: ActionType
   baseInfo: BaseInfo
   extInfo: EXTInfo
-  relatedResources: any[]
-  action: Action
-  actionType: ActionType
-  foldId: string
-  type: Type
   alg: string
+  relatedResources: any[]
+  idInList: string
+  foldId: string
+  noCopyrightRcmdStyle: number
 }
 
-export enum Action {
+export enum ActionEnum {
   PlayOneSong = 'play_one_song',
 }
 
@@ -39,22 +45,8 @@ export enum ActionType {
 }
 
 export interface BaseInfo {
-  simpleSongData: SimpleSongData
-  metaData: MetaDatum[]
-}
-
-export enum MetaDatum {
-  Digital = 'DIGITAL',
-  HiRes = 'HiRes',
-  Original = 'ORIGINAL',
-  Sq = 'SQ',
-  Vip = 'VIP',
-  VipDownload = 'VIP_DOWNLOAD',
-}
-
-export interface SimpleSongData {
   name: string
-  mainTitle: unknown
+  mainTitle: null | string
   additionalTitle: null | string
   id: number
   pst: number
@@ -63,7 +55,7 @@ export interface SimpleSongData {
   alia: string[]
   pop: number
   st: number
-  rt: null | string
+  rt: string
   fee: number
   v: number
   crbt: null
@@ -71,7 +63,7 @@ export interface SimpleSongData {
   al: Al
   dt: number
   h: L | null
-  m: L
+  m: L | null
   l: L
   sq: L | null
   hr: L | null
@@ -94,8 +86,11 @@ export interface SimpleSongData {
   entertainmentTags: null
   awardTags: null
   displayTags: null
+  artistClassics: boolean
   markTags: any[]
+  songFeature: null
   single: number
+  freePromotion: number
   noCopyrightRcmd: null
   rtype: number
   rurl: null
@@ -104,14 +99,15 @@ export interface SimpleSongData {
   mv: number
   publishTime: number
   privilege: Privilege
+  tns?: string[]
 }
 
 export interface Al {
   id: number
   name: string
   picUrl: string
-  tns: any[]
-  pic_str?: string
+  tns: string[]
+  pic_str: string
   pic: number
 }
 
@@ -132,14 +128,14 @@ export interface L {
 
 export interface OriginSongSimpleData {
   songId: number
-  name: any
+  name: string
   artists: AlbumMeta[]
   albumMeta: AlbumMeta
 }
 
 export interface AlbumMeta {
   id: number
-  name: any
+  name: string
 }
 
 export interface Privilege {
@@ -163,9 +159,9 @@ export interface Privilege {
   preSell: boolean
   playMaxbr: number
   downloadMaxbr: number
-  maxBrLevel: MaxBrLevel
-  playMaxBrLevel: MaxBrLevel
-  downloadMaxBrLevel: MaxBrLevel
+  maxBrLevel: string
+  playMaxBrLevel: string
+  downloadMaxBrLevel: string
   plLevel: LLevel
   dlLevel: LLevel
   flLevel: LLevel
@@ -194,67 +190,116 @@ export enum LLevel {
   None = 'none',
 }
 
-export type MaxBrLevel = 'exhigh' | 'higher' | 'hires' | 'lossless' | 'none'
-
 export interface FreeTrialPrivilege {
   resConsumable: boolean
   userConsumable: boolean
   listenType: null
-  cannotListenReason: number | null
+  cannotListenReason: null
   playReason: null
   freeLimitTagType: null
 }
 
+export interface Module {
+  id: PurpleID | null
+  type: PurpleType
+  modules: DSL[] | null
+  action: ActionClass | null
+  content: Content | null
+  logInfo: LogInfo | null
+}
+
+export interface DSL {
+  id: DSLID | null
+  type: DSLType
+  modules: Module[] | null
+  action: null
+  content: Content | null
+  logInfo: null
+}
+
+export interface ActionClass {
+  targetUrl: null
+  clickEnable: boolean
+  logInfo: null
+}
+
+export interface Content {
+  imageUrl: null | string
+  text: null | string
+}
+
+export enum PurpleID {
+  Empty = '',
+  More = 'more',
+  NextPlay = 'next_play',
+  SongAlbumLine = 'song_album_line',
+}
+
+export interface LogInfo {
+  oid: OID
+}
+
+export enum OID {
+  BtnMoreOperation = 'btn_more_operation',
+  BtnNextPlay = 'btn_next_play',
+}
+
+export enum PurpleType {
+  ImageMore = 'image_more',
+  ImageNormal4 = 'image_normal_4',
+  MixLine = 'mix_line',
+  TitleLine = 'title_line',
+}
+
+export enum DSLID {
+  DownloadStatus = 'download_status',
+  Empty = '',
+  HiRes = 'hi-res',
+  Original = 'original',
+  SearchSongRight = 'search_song_right',
+  Sq = 'sq',
+  Star = 'star',
+  Text = 'text',
+  Vip = 'vip',
+  VipDownload = 'vip_download',
+}
+
+export enum DSLType {
+  ImageCollect = 'image_collect',
+  ImageDownload = 'image_download',
+  Middle = 'middle',
+  Right = 'right',
+  TagStandardOfficial = 'tag_standard_official',
+  TagStrong1 = 'tag_strong_1',
+  TagWeak1 = 'tag_weak_1',
+  TagWeak2 = 'tag_weak_2',
+  TextDesc = 'text_desc',
+  TextSubtitle = 'text_subtitle',
+  TextTitle = 'text_title',
+}
+
 export interface EXTInfo {
-  algClickableTags: AlgClickableTag[]
-  songAlias: string
-  artistTns: string
-  lyrics: any
-  songCreator: null
-  memberGuidanceInfo: null
+  specialTags: any[]
+  popularity: number
+  privilege: Privilege
   noCopyRight: boolean
   hasNoCopyrightRcmd: boolean
   noCopyrightRcmdStyle: number
-  payType: null
-  albumUrl: null
-  algAlbumName: null
-  resourceHotExplainDTO: null
   showVideoTip: boolean
-  tsShowFlag: boolean
-  starCount: number
-  stared: boolean
-  notDirectJumpPlayerPage: boolean
-  recommendText: null
-  officialTags: null
-  specialTags: any[] | null
-  overrideTitle: null
-  overrideSubTitle: null
-  overrideImageType: null
-  overrideImageUrl: null
+  algClickableTags: AlgClickableTag[]
+  vertical: boolean
 }
 
 export interface AlgClickableTag {
   clickable: boolean
-  boardId: null | string
+  boardId: null
   text: string
   url: null | string
   reasonId: null | string
   reasonType: number | null
-  reasonTag: null | string
+  reasonTag: null
   sceneTag: null | string
   resourceId: string
-}
-
-export enum ResourceName {
-  单曲 = '单曲',
-}
-
-export enum Type {
-  Song = 'song',
-}
-
-export interface SceneTransmissionInfo {
-  moreSongRcmd: string
 }
 
 export interface Trp {
