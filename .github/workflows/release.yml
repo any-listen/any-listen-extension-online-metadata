@@ -10,9 +10,36 @@ permissions:
   contents: write
 
 jobs:
-  Linux:
+  CheckTag:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check_tag.outputs.version }}
+    steps:
+      - name: Check package version
+        uses: actions/checkout@v6
+
+      - name: Check if tag version equals package.json version
+        id: check_tag
+        run: |
+          # check package.json version equals the tag version, if yes, skip release, if no, set output tag to the tag version
+          VERSION=${GITHUB_REF_NAME#v} # Extract version from tag name, removing the 'v' prefix
+          echo "Extracted version: $VERSION"
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          echo "Package version: $PACKAGE_VERSION"
+          if [ "$VERSION" = "$PACKAGE_VERSION" ]; then
+            echo "Tag version matches package.json version. Skipping release."
+            echo "version=" >> $GITHUB_OUTPUT
+          else
+            echo "Tag version does not match package.json version. Setting output tag."
+            echo "version=$VERSION" >> $GITHUB_OUTPUT
+          fi
+  Build:
     name: Build
     runs-on: ubuntu-latest
+    needs: CheckTag
+    if: needs.CheckTag.outputs.version != ''
+    env:
+      PACKAGE_VERSION: ${{ needs.CheckTag.outputs.version }}
     steps:
       - name: Check out git repository
         uses: actions/checkout@v6
@@ -30,10 +57,6 @@ jobs:
           PRI_KEY: ${{ secrets.PRI_KEY }}
           PUB_KEY: ${{ secrets.PUB_KEY }}
         run: npm run build
-
-      - name: Get package info
-        run: |
-          node -p '`PACKAGE_VERSION=${require("./package.json").version}`' >> $GITHUB_ENV
 
       - name: Create git tag
         uses: pkgdeps/git-tag-action@v2
