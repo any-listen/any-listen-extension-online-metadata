@@ -115,7 +115,7 @@ export const wbdCrypto = {
   appId: 'y67sprxhhpws',
   async decodeData<T>(base64Result: string) {
     const data = await dataConverter(decodeURIComponent(base64Result), 'base64')
-    const decrypted = await crypto.aesDecrypt('ECB_128_NoPadding', data, this.aesKey, this.aesIv, 'utf-8')
+    const decrypted = await crypto.aesDecrypt('ECB_128_PKCS7Padding', data, this.aesKey, this.aesIv, 'utf-8')
     return JSON.parse(decrypted) as T
   },
   async createSign(data: string, time: number) {
@@ -126,7 +126,7 @@ export const wbdCrypto = {
     const data = JSON.stringify(jsonData)
     const time = Date.now()
 
-    const encodeData = await crypto.aesEncrypt('ECB_128_NoPadding', data, this.aesKey, this.aesIv)
+    const encodeData = await crypto.aesEncrypt('ECB_128_PKCS7Padding', data, this.aesKey, this.aesIv)
     const sign = await this.createSign(encodeData, time)
 
     return `data=${encodeURIComponent(encodeData)}&time=${time}&appId=${this.appId}&sign=${sign}`
