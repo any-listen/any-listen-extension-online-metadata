@@ -17,21 +17,22 @@ jobs:
     steps:
       - name: Check package version
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
-      - name: Check if tag version equals package.json version
+      - name: Check if package.json version exists in git tags
         id: check_tag
         run: |
-          # check package.json version equals the tag version, if yes, skip release, if no, set output tag to the tag version
-          VERSION=${GITHUB_REF_NAME#v} # Extract version from tag name, removing the 'v' prefix
-          echo "Extracted version: $VERSION"
+          # 检查 package.json 的版本是否已存在于 git tag 中，不存在则使用该版本发布，存在则跳过
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
           echo "Package version: $PACKAGE_VERSION"
-          if [ "$VERSION" = "$PACKAGE_VERSION" ]; then
-            echo "Tag version matches package.json version. Skipping release."
+          if git rev-parse -q --verify "refs/tags/v$PACKAGE_VERSION" > /dev/null; then
+            echo "Tag v$PACKAGE_VERSION already exists. Skipping release."
             echo "version=" >> $GITHUB_OUTPUT
           else
-            echo "Tag version does not match package.json version. Setting output tag."
-            echo "version=$VERSION" >> $GITHUB_OUTPUT
+            echo "Tag v$PACKAGE_VERSION does not exist. Setting output version."
+            echo "version=$PACKAGE_VERSION" >> $GITHUB_OUTPUT
           fi
   Build:
     name: Build
